@@ -1,17 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Prediksi{% endblock %}
+{% block title %}Sleep Check{% endblock %}
 
 {% block content %}
 
 <div class="card">
-
-    <h1>Prediksi Gangguan Tidur</h1>
-
-    <p class="hint">
-        Semua kolom wajib diisi. Bingung cara mengisi? Lihat
-        <a href="/panduan">panduan pengisian</a>.
-    </p>
 
     {% if errors %}
     <div class="error-box">
@@ -23,125 +16,473 @@
     </div>
     {% endif %}
 
-    <form id="predict-form" method="post" action="/predict">
+
+    {# TAHAP 1: PROFIL PENGGUNA BARU #}
+
+    {% if mode == "profile" %}
+
+    <h1>Selamat Datang di Sleep Check</h1>
+
+    <p class="hint">
+        Sebelum mulai mencatat kualitas tidur, lengkapi profil diri terlebih dahulu.
+        Profil hanya perlu diisi satu kali pada browser ini.
+    </p>
+
+    <form method="post" action="/predict/profile">
 
         <h3 class="form-section">Data Diri</h3>
+
         <div class="form-grid">
 
             <div class="field field-full">
                 <label for="nama">Nama</label>
-                <input type="text" id="nama" name="nama" minlength="2" maxlength="100"
-                       placeholder="Budi" required value="{{ values.get('nama', '') }}">
-                <small class="hint">Boleh nama panggilan</small>
+                <input
+                    type="text"
+                    id="nama"
+                    name="nama"
+                    minlength="1"
+                    maxlength="100"
+                    placeholder="Masukkan nama"
+                    required
+                    value="{{ values.get('nama', '') }}"
+                >
             </div>
 
             <div class="field">
                 <label for="age">Umur</label>
-                <input type="number" id="age" name="age" min="10" max="100"
-                       placeholder="30" required value="{{ values.get('age', '') }}">
+                <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    min="10"
+                    max="100"
+                    placeholder="Contoh: 20"
+                    required
+                    value="{{ values.get('age', '') }}"
+                >
                 <small class="hint">Tahun</small>
             </div>
 
             <div class="field">
-                <label for="gender">Jenis kelamin</label>
+                <label for="gender">Jenis Kelamin</label>
                 <select id="gender" name="gender" required>
-                    <option value="">Pilih</option>
-                    <option value="Male" {% if values.get('gender') == 'Male' %}selected{% endif %}>Laki-laki</option>
-                    <option value="Female" {% if values.get('gender') == 'Female' %}selected{% endif %}>Perempuan</option>
+                    <option value="">Pilih jenis kelamin</option>
+
+                    <option value="Male"
+                        {% if values.get('gender') == 'Male' %}selected{% endif %}>
+                        Laki-laki
+                    </option>
+
+                    <option value="Female"
+                        {% if values.get('gender') == 'Female' %}selected{% endif %}>
+                        Perempuan
+                    </option>
                 </select>
             </div>
 
-        </div>
-
-        <h3 class="form-section">Kondisi Tubuh</h3>
-        <div class="form-grid">
-
             <div class="field">
-                <label for="bmi_category">Kategori BMI</label>
-                <select id="bmi_category" name="bmi_category" required>
-                    <option value="">Pilih</option>
-                    <option value="Normal" {% if values.get('bmi_category') == 'Normal' %}selected{% endif %}>Normal (di bawah 25)</option>
-                    <option value="Overweight" {% if values.get('bmi_category') == 'Overweight' %}selected{% endif %}>Overweight (25 - 29,9)</option>
-                    <option value="Obese" {% if values.get('bmi_category') == 'Obese' %}selected{% endif %}>Obese (30 ke atas)</option>
-                </select>
-                <small class="hint">Cara menghitung ada di panduan</small>
+                <label for="occupation">Pekerjaan</label>
+                <input
+                    type="text"
+                    id="occupation"
+                    name="occupation"
+                    maxlength="100"
+                    placeholder="Contoh: Student"
+                    value="{{ values.get('occupation', '') }}"
+                >
+                <small class="hint">Boleh dikosongkan</small>
             </div>
 
             <div class="field">
-                <label for="heart_rate">Detak jantung</label>
-                <input type="number" id="heart_rate" name="heart_rate" min="40" max="200"
-                       placeholder="72" required value="{{ values.get('heart_rate', '') }}">
-                <small class="hint">Kali per menit, saat istirahat</small>
-            </div>
-
-            <div class="field">
-                <label for="systolic">Tekanan darah atas</label>
-                <input type="number" id="systolic" name="systolic" min="70" max="220"
-                       placeholder="120" required value="{{ values.get('systolic', '') }}">
-                <small class="hint">Pada 120/80, isi 120</small>
-            </div>
-
-            <div class="field">
-                <label for="diastolic">Tekanan darah bawah</label>
-                <input type="number" id="diastolic" name="diastolic" min="40" max="140"
-                       placeholder="80" required value="{{ values.get('diastolic', '') }}">
-                <small class="hint">Pada 120/80, isi 80</small>
-            </div>
-
-        </div>
-
-        <h3 class="form-section">Kebiasaan Harian</h3>
-        <div class="form-grid">
-
-            <div class="field">
-                <label for="sleep_duration">Durasi tidur</label>
-                <input type="number" id="sleep_duration" name="sleep_duration" min="3" max="12" step="0.1"
-                       placeholder="7" required value="{{ values.get('sleep_duration', '') }}">
-                <small class="hint">Jam per malam</small>
-            </div>
-
-            <div class="field">
-                <label for="physical_activity">Aktivitas fisik</label>
-                <input type="number" id="physical_activity" name="physical_activity" min="0" max="300"
-                       placeholder="60" required value="{{ values.get('physical_activity', '') }}">
-                <small class="hint">Menit per hari, isi 0 jika tidak ada</small>
-            </div>
-
-            <div class="field">
-                <label for="stress_level">Tingkat stres</label>
-                <input type="number" id="stress_level" name="stress_level" min="1" max="10"
-                       placeholder="5" required value="{{ values.get('stress_level', '') }}">
-                <small class="hint">1 = santai, 10 = sangat tertekan</small>
-            </div>
-
-            <div class="field">
-                <label for="daily_steps">Langkah harian</label>
-                <input type="number" id="daily_steps" name="daily_steps" min="0" max="50000"
-                       placeholder="7000" required value="{{ values.get('daily_steps', '') }}">
-                <small class="hint">Langkah per hari</small>
+                <label for="height_cm">Tinggi Badan</label>
+                <input
+                    type="number"
+                    id="height_cm"
+                    name="height_cm"
+                    min="1"
+                    max="250"
+                    step="0.1"
+                    placeholder="Contoh: 170"
+                    required
+                    value="{{ values.get('height_cm', '') }}"
+                >
+                <small class="hint">Dalam centimeter (cm)</small>
             </div>
 
         </div>
 
         <div class="predict-submit-wrap">
-            <button type="submit" id="submit-button" class="btn-predict">
-                <span>Lihat Hasil Prediksi</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 12h14"></path>
-                    <path d="m12 5 7 7-7 7"></path>
-                </svg>
+
+            <button type="submit" class="btn-predict">
+                <span>Simpan Profil dan Mulai</span>
             </button>
-            <small class="hint predict-disclaimer">Hasil adalah screening awal, bukan diagnosis medis.</small>
+
+            <small class="hint">
+                Profil ini akan dikenali melalui browser yang digunakan.
+            </small>
+
         </div>
 
     </form>
 
+
+    {# TAHAP 2: EDIT PROFIL UNTUK PERIODE BARU #}
+
+    {% elif mode == "profile_edit" %}
+
+    <h1>Mulai Periode Baru</h1>
+
+    <p class="hint">
+        Periksa kembali data profil kamu sebelum memulai periode tidur berikutnya.
+        Kamu bisa mengubah data yang sudah tersedia atau langsung melanjutkan.
+    </p>
+
+    <form method="post" action="/predict/new-period">
+
+        <h3 class="form-section">Edit Data Diri</h3>
+
+        <div class="form-grid">
+
+            <div class="field field-full">
+                <label for="nama">Nama</label>
+                <input
+                    type="text"
+                    id="nama"
+                    name="nama"
+                    minlength="1"
+                    maxlength="100"
+                    required
+                    value="{{ values.get('nama', '') }}"
+                >
+            </div>
+
+            <div class="field">
+                <label for="age">Umur</label>
+                <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    min="10"
+                    max="100"
+                    required
+                    value="{{ values.get('age', '') }}"
+                >
+                <small class="hint">Tahun</small>
+            </div>
+
+            <div class="field">
+                <label for="gender">Jenis Kelamin</label>
+                <select id="gender" name="gender" required>
+
+                    <option value="Male"
+                        {% if values.get('gender') == 'Male' %}selected{% endif %}>
+                        Laki-laki
+                    </option>
+
+                    <option value="Female"
+                        {% if values.get('gender') == 'Female' %}selected{% endif %}>
+                        Perempuan
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="occupation">Pekerjaan</label>
+                <input
+                    type="text"
+                    id="occupation"
+                    name="occupation"
+                    maxlength="100"
+                    placeholder="Contoh: Student"
+                    value="{{ values.get('occupation', '') }}"
+                >
+                <small class="hint">Boleh dikosongkan</small>
+            </div>
+
+            <div class="field">
+                <label for="height_cm">Tinggi Badan</label>
+                <input
+                    type="number"
+                    id="height_cm"
+                    name="height_cm"
+                    min="1"
+                    max="250"
+                    step="0.1"
+                    required
+                    value="{{ values.get('height_cm', '') }}"
+                >
+                <small class="hint">Dalam centimeter (cm)</small>
+            </div>
+
+        </div>
+
+        <div class="predict-submit-wrap">
+
+            <button type="submit" class="btn-predict">
+                <span>Simpan dan Mulai Periode Baru</span>
+            </button>
+
+            <small class="hint">
+                Riwayat periode dan hasil prediksi sebelumnya tetap tersimpan.
+            </small>
+
+        </div>
+
+    </form>
+
+
+    {# TAHAP 3: INPUT HARIAN #}
+
+    {% elif mode == "daily" %}
+
+    <h1>Data Tidur Harian</h1>
+
+    <p class="hint">
+        Halo, {{ user.nama }}. Lengkapi data tidur setiap hari selama 7 hari
+        untuk mendapatkan hasil klasifikasi KNN.
+    </p>
+
+
+    <div class="card">
+
+        <h3>Progress Pengisian</h3>
+
+        <h2>{{ progress }}/7 Hari</h2>
+
+        <progress
+            class="progress-bar"
+            value="{{ progress }}"
+            max="7">
+        </progress>
+
+        <p class="hint">
+            {% if progress == 7 %}
+                Data 7 hari sudah lengkap.
+            {% else %}
+                Kamu sudah mengisi {{ progress }} dari 7 hari.
+            {% endif %}
+        </p>
+
+    </div>
+
+
+    <h3 class="form-section">Profil Pengguna</h3>
+
+    <div class="form-grid">
+
+        <div class="field">
+            <label>Nama</label>
+            <input type="text" value="{{ user.nama }}" disabled>
+        </div>
+
+        <div class="field">
+            <label>Umur</label>
+            <input type="text" value="{{ user.age }} tahun" disabled>
+        </div>
+
+        <div class="field">
+            <label>Jenis Kelamin</label>
+            <input
+                type="text"
+                value="{{ 'Laki-laki' if user.gender == 'Male' else 'Perempuan' }}"
+                disabled
+            >
+        </div>
+
+        <div class="field">
+            <label>Tinggi Badan</label>
+            <input type="text" value="{{ user.height_cm }} cm" disabled>
+        </div>
+
+    </div>
+
+
+    {% if progress < 7 %}
+
+    <h3 class="form-section">Input Data Harian</h3>
+
+    <form method="post" action="/predict/daily">
+
+        <div class="form-grid">
+
+            <div class="field field-full">
+                <label for="record_date">Tanggal Pengisian</label>
+
+                <input
+                    type="date"
+                    id="record_date"
+                    name="record_date"
+                    value="{{ next_date }}"
+                    min="{{ next_date }}"
+                    max="{{ next_date }}"
+                    required
+                >
+
+                <small class="hint">
+                    Isi data sesuai tanggal yang ditampilkan.
+                </small>
+            </div>
+
+            <div class="field">
+                <label for="weight_kg">Berat Badan</label>
+                <input
+                    type="number"
+                    id="weight_kg"
+                    name="weight_kg"
+                    min="1"
+                    max="300"
+                    step="0.1"
+                    placeholder="Contoh: 65"
+                    required
+                >
+                <small class="hint">Kilogram (kg)</small>
+            </div>
+
+            <div class="field">
+                <label for="sleep_duration">Durasi Tidur</label>
+                <input
+                    type="number"
+                    id="sleep_duration"
+                    name="sleep_duration"
+                    min="1"
+                    max="24"
+                    step="0.1"
+                    placeholder="Contoh: 7"
+                    required
+                >
+                <small class="hint">Jam per malam</small>
+            </div>
+
+            <div class="field">
+                <label for="physical_activity">Aktivitas Fisik</label>
+                <input
+                    type="number"
+                    id="physical_activity"
+                    name="physical_activity"
+                    min="0"
+                    max="1440"
+                    placeholder="Contoh: 60"
+                    required
+                >
+                <small class="hint">Menit per hari</small>
+            </div>
+
+            <div class="field">
+                <label for="stress_level">Tingkat Stres</label>
+                <input
+                    type="number"
+                    id="stress_level"
+                    name="stress_level"
+                    min="1"
+                    max="10"
+                    placeholder="Contoh: 5"
+                    required
+                >
+                <small class="hint">Skala 1 sampai 10</small>
+            </div>
+
+            <div class="field">
+                <label for="heart_rate">Detak Jantung</label>
+                <input
+                    type="number"
+                    id="heart_rate"
+                    name="heart_rate"
+                    min="40"
+                    max="200"
+                    placeholder="Contoh: 72"
+                    required
+                >
+                <small class="hint">Kali per menit</small>
+            </div>
+
+            <div class="field">
+                <label for="daily_steps">Langkah Harian</label>
+                <input
+                    type="number"
+                    id="daily_steps"
+                    name="daily_steps"
+                    min="0"
+                    max="50000"
+                    placeholder="Contoh: 7000"
+                    required
+                >
+                <small class="hint">Langkah per hari</small>
+            </div>
+
+            <div class="field">
+                <label for="systolic">Tekanan Darah Atas</label>
+                <input
+                    type="number"
+                    id="systolic"
+                    name="systolic"
+                    min="70"
+                    max="220"
+                    placeholder="Contoh: 120"
+                    required
+                >
+                <small class="hint">Sistolik</small>
+            </div>
+
+            <div class="field">
+                <label for="diastolic">Tekanan Darah Bawah</label>
+                <input
+                    type="number"
+                    id="diastolic"
+                    name="diastolic"
+                    min="40"
+                    max="140"
+                    placeholder="Contoh: 80"
+                    required
+                >
+                <small class="hint">Diastolik</small>
+            </div>
+
+        </div>
+
+        <div class="predict-submit-wrap">
+
+            <button type="submit" class="btn-predict">
+                <span>Simpan Data Hari Ini</span>
+            </button>
+
+            <small class="hint">
+                Setelah hari ketujuh, sistem akan menjalankan prediksi KNN.
+            </small>
+
+        </div>
+
+    </form>
+
+
+    {% else %}
+
+    <div class="success-box">
+
+        <h3>Pengisian 7 Hari Selesai</h3>
+
+        <p>
+            Seluruh data tidur selama 7 hari sudah berhasil disimpan.
+        </p>
+
+        <p>
+            Silakan lanjutkan proses prediksi KNN.
+        </p>
+
+        <form method="post" action="/predict/retry">
+
+            <button type="submit" class="btn-predict">
+                Coba Prediksi KNN
+            </button>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+    {% endif %}
+
 </div>
-
-{% endblock %}
-
-{% block scripts %}
-
-<script src="/static/predict.js"></script>
 
 {% endblock %}
