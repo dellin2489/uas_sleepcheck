@@ -4,6 +4,169 @@
 
 {% block content %}
 
+<style>
+.calendar-card {
+    background: #141824;
+    color: #e2e8f0;
+    border-radius: 16px;
+    padding: 24px;
+    margin: 20px 0 30px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.cal-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.cal-title span:last-child {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+.cal-nav {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 4px 10px;
+}
+
+.cal-nav:hover {
+    color: #ffffff;
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    gap: 8px;
+}
+
+.calendar-weekdays span {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.cal-day {
+    height: 38px;
+    width: 38px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.cal-day:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+}
+
+/* Tanggal yang ADA datanya */
+.cal-day.has-data {
+    border: 2px solid #3b82f6;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Tanggal yang sedang DIKLIK */
+.cal-day.selected {
+    border: 2px solid #eab308;
+    background: rgba(234, 179, 8, 0.18);
+    color: #ffffff;
+}
+
+.calendar-detail {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #1e293b;
+}
+
+.detail-placeholder {
+    color: #64748b;
+    text-align: center;
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.detail-header {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+}
+
+.detail-item {
+    background: #1e293b;
+    padding: 10px 12px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.detail-value {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #f8fafc;
+}
+
+.detail-empty {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.9rem;
+    padding: 8px 0;
+}
+
+.detail-empty a {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 6px 14px;
+    background: #3b82f6;
+    color: #ffffff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.detail-empty a:hover {
+    background: #2563eb;
+}
+</style>
+
 <section class="history-page">
 
     <h1>Riwayat Prediksi</h1>
@@ -12,6 +175,29 @@
         Semua hasil klasifikasi kualitas tidur yang pernah disimpan.
         Hasil ini hanya alat screening awal, bukan diagnosis medis.
     </p>
+
+    <!-- Kalender Jurnal Tidur -->
+    <div class="calendar-card">
+        <div class="calendar-header">
+            <button type="button" id="prev-month" class="cal-nav">&lt;</button>
+            <div class="cal-title">
+                <span id="cal-month-name">Des</span>
+                <span id="cal-year">2026</span>
+            </div>
+            <button type="button" id="next-month" class="cal-nav">&gt;</button>
+        </div>
+
+        <div class="calendar-weekdays">
+            <span>MIN</span><span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span>
+        </div>
+
+        <div id="calendar-days" class="calendar-days"></div>
+
+        <!-- Detail saat tanggal diklik -->
+        <div id="calendar-detail" class="calendar-detail">
+            <p class="detail-placeholder">Pilih tanggal untuk melihat catatan tidur.</p>
+        </div>
+    </div>
 
     {% if items %}
 
@@ -138,6 +324,9 @@
 
 {% block scripts %}
 
+<script id="calendar-data" type="application/json">
+    {{ calendar_data | tojson }}
+</script>
 <script src="/static/history.js"></script>
 
 {% endblock %}

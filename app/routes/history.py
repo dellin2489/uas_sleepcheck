@@ -29,11 +29,15 @@ def history_page(
         return response
 
     items = history_service.get_all(user_id, session)
+    calendar_data = history_service.get_calendar_records(user_id, session)
 
     return templates.TemplateResponse(
         request,
         "history.html",
-        {"items": items}
+        {
+            "items": items,
+            "calendar_data": calendar_data
+        }
     )
 
 

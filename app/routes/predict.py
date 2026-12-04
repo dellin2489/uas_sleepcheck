@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from app.config import get_session, templates
 
@@ -32,6 +32,7 @@ from app.services.period_prediction_service import (
 from app.services.predict_service import get_by_id
 
 from app.models.user import User
+from app.models.daily_sleep_record import DailySleepRecord
 
 
 router = APIRouter()
@@ -51,6 +52,20 @@ def get_current_user(request: Request, session: Session):
         return None
 
     return session.get(User, user_id)
+
+
+def get_next_start_date(user_id: int, session: Session) -> date:
+    today = datetime.now(ZoneInfo("Asia/Jakarta")).date()
+    last_record = session.exec(
+        select(DailySleepRecord)
+        .where(DailySleepRecord.user_id == user_id)
+        .order_by(DailySleepRecord.record_date.desc())
+    ).first()
+
+    if last_record and last_record.record_date >= today:
+        return last_record.record_date + timedelta(days=1)
+
+    return today
 
 
 def render_daily_page(
@@ -142,13 +157,11 @@ def predict_page(
     period = get_active_period(user.id, session)
 
     if period is None:
-        today = datetime.now(
-            ZoneInfo("Asia/Jakarta")
-        ).date()
+        start_date = get_next_start_date(user.id, session)
 
         period = create_period(
             user.id,
-            today,
+            start_date,
             session
         )
 
@@ -329,13 +342,11 @@ def create_new_period(
         session.add(user)
 
         # Simpan perubahan profil dan buat periode baru
-        today = datetime.now(
-            ZoneInfo("Asia/Jakarta")
-        ).date()
+        start_date = get_next_start_date(user.id, session)
 
         create_period(
             user.id,
-            today,
+            start_date,
             session
         )
 
