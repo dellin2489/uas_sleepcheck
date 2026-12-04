@@ -1,0 +1,27 @@
+Age,Sleep Duration,Physical Activity Level,Stress Level,Heart Rate,Daily Steps,Systolic,Diastolic,Gender,BMI Category,Sleep Disorder
+27,6.1,42,6,77,4200,126,83,Male,Overweight,None
+30,7.6,75,6,70,8000,120,80,Male,Normal,None
+35,6.7,40,5,70,5600,128,84,Male,Overweight,None
+35,7.5,60,5,70,8000,120,80,Male,Normal,None
+35,7.4,60,5,84,3300,135,88,Male,Obese,Sleep Apnea
+36,7.1,60,4,68,7000,115,75,Female,Normal,None
+36,7.1,60,4,68,7000,115,75,Female,Normal,None
+36,6.6,35,7,74,4800,129,84,Male,Overweight,Sleep Apnea
+36,6.6,35,7,74,4800,129,84,Male,Overweight,Insomnia
+37,7.4,60,5,68,8000,130,85,Male,Normal,None
+38,7.1,60,5,68,8000,130,85,Male,Normal,None
+38,7.1,60,5,68,8000,130,85,Male,Normal,Sleep Apnea
+41,7.1,55,6,72,6000,125,82,Male,Overweight,None
+42,7.8,90,5,70,8000,130,85,Male,Normal,None
+43,6.7,45,4,65,6000,135,90,Female,Overweight,Insomnia
+43,6.4,45,7,72,6000,130,85,Male,Overweight,Insomnia
+43,7.7,90,5,70,8000,130,85,Male,Normal,None
+44,6.3,45,7,72,6000,130,85,Male,Overweight,Insomnia
+44,6.8,45,7,78,5000,130,85,Male,Overweight,Insomnia
+50,6.1,90,8,75,10000,140,95,Female,Overweight,Insomnia
+50,6.0,90,8,75,10000,140,95,Female,Overweight,None
+50,6.1,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+50,6.0,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+51,8.5,30,3,65,5000,125,80,Female,Normal,None
+51,7.1,55,6,72,6000,125,82,Female,Normal,None
+57,8.2,75,3,68,7000,140,95,Female,Overweight,Sleep Apnea

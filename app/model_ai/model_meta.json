@@ -1,0 +1,192 @@
+{
+  "dataset": {
+    "rows_raw": 374,
+    "rows_clean": 132,
+    "class_counts": {
+      "None": 73,
+      "Insomnia": 29,
+      "Sleep Apnea": 30
+    },
+    "features": [
+      "Age",
+      "Sleep Duration",
+      "Physical Activity Level",
+      "Stress Level",
+      "Heart Rate",
+      "Daily Steps",
+      "Systolic",
+      "Diastolic",
+      "Gender",
+      "BMI Category"
+    ]
+  },
+  "data_quality": {
+    "groups": 106,
+    "rows_in_twin_groups": 49,
+    "conflicting_groups": 22,
+    "ceiling_accuracy": 0.8182
+  },
+  "train_rows": 106,
+  "test_rows": 26,
+  "split": {
+    "test_size": 0.197,
+    "random_state": 42,
+    "stratified": true,
+    "grouped": true,
+    "train": {
+      "None": 59,
+      "Insomnia": 23,
+      "Sleep Apnea": 24
+    },
+    "test": {
+      "None": 14,
+      "Insomnia": 6,
+      "Sleep Apnea": 6
+    }
+  },
+  "classes": [
+    "Insomnia",
+    "None",
+    "Sleep Apnea"
+  ],
+  "best_params": {
+    "n_neighbors": 15,
+    "weights": "distance",
+    "metric": "euclidean"
+  },
+  "cv_f1": 0.7035,
+  "nested_cv": {
+    "accuracy_mean": 0.7462,
+    "accuracy_std": 0.0629,
+    "mean": 0.6947,
+    "std": 0.0766,
+    "n_runs": 25,
+    "k_counts": {
+      "5": 2,
+      "7": 7,
+      "9": 7,
+      "11": 1,
+      "17": 3,
+      "19": 2,
+      "21": 3
+    }
+  },
+  "train_metrics": {
+    "accuracy": 0.8113,
+    "precision": 0.8379,
+    "recall": 0.7793,
+    "f1": 0.7708
+  },
+  "test_metrics": {
+    "accuracy": 0.8462,
+    "precision": 0.8095,
+    "recall": 0.8095,
+    "f1": 0.8095
+  },
+  "report": {
+    "Insomnia": {
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333,
+      "support": 6
+    },
+    "None": {
+      "precision": 0.9286,
+      "recall": 0.9286,
+      "f1": 0.9286,
+      "support": 14
+    },
+    "Sleep Apnea": {
+      "precision": 0.6667,
+      "recall": 0.6667,
+      "f1": 0.6667,
+      "support": 6
+    }
+  },
+  "confusion": {
+    "labels": [
+      "Insomnia",
+      "None",
+      "Sleep Apnea"
+    ],
+    "matrix": [
+      [
+        5,
+        0,
+        1
+      ],
+      [
+        0,
+        13,
+        1
+      ],
+      [
+        1,
+        1,
+        4
+      ]
+    ]
+  },
+  "trials": [
+    {
+      "label": "Percobaan 1",
+      "n_neighbors": 15,
+      "weights": "distance",
+      "metric": "euclidean",
+      "f1_cv": 0.7035,
+      "delta": 0.0
+    },
+    {
+      "label": "Percobaan 2",
+      "n_neighbors": 15,
+      "weights": "distance",
+      "metric": "manhattan",
+      "f1_cv": 0.7034,
+      "delta": 0.0001
+    },
+    {
+      "label": "Percobaan 3",
+      "n_neighbors": 9,
+      "weights": "distance",
+      "metric": "manhattan",
+      "f1_cv": 0.6993,
+      "delta": 0.0042
+    },
+    {
+      "label": "Percobaan 4",
+      "n_neighbors": 17,
+      "weights": "distance",
+      "metric": "manhattan",
+      "f1_cv": 0.6966,
+      "delta": 0.0069
+    },
+    {
+      "label": "Percobaan 5",
+      "n_neighbors": 19,
+      "weights": "distance",
+      "metric": "manhattan",
+      "f1_cv": 0.6966,
+      "delta": 0.0069
+    }
+  ],
+  "total_trials": 40,
+  "sleep_analysis": {
+    "eta_squared": 0.1111,
+    "means": {
+      "Insomnia": 6.68,
+      "None": 7.3,
+      "Sleep Apnea": 6.94
+    },
+    "dengan": {
+      "cv_f1": 0.7035,
+      "test_accuracy": 0.8462,
+      "test_f1": 0.8095
+    },
+    "tanpa": {
+      "cv_f1": 0.6806,
+      "test_accuracy": 0.6923,
+      "test_f1": 0.6568
+    }
+  },
+  "sklearn_version": "1.9.1"
+}

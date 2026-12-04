@@ -6,20 +6,53 @@
 {% if not meta %}
 <section class="notice">
     <h1>Model AI</h1>
-    <p>Data laporan model belum dibuat. Jalankan <code>python ml/build_model_report.py</code> dari folder utama proyek, lalu muat ulang halaman ini.</p>
+    <p>Data laporan model belum dibuat. Jalankan <code>python ml/train_knn.py</code> dari folder utama proyek, lalu muat ulang halaman ini.</p>
 </section>
 {% else %}
 
 {% set tm = meta.test_metrics %}
 {% set trm = meta.train_metrics %}
-{% set bm = meta.baseline_metrics %}
+{% set nc = meta.nested_cv %}
 {% set sa = meta.sleep_analysis %}
+{% set dq = meta.data_quality %}
+{% set sp = meta.split %}
 {% set total = meta.dataset.rows_clean %}
 {% set benar = (tm.accuracy * meta.test_rows)|round|int %}
 
 <section>
     <h1>Model K-Nearest Neighbors (KNN)</h1>
-    <p>Target latihan adalah <code>Sleep Disorder</code> dengan tiga kelas: <strong>None</strong>, <strong>Insomnia</strong>, dan <strong>Sleep Apnea</strong>. Data dibagi menjadi {{ meta.train_rows }} baris latih dan {{ meta.test_rows }} baris uji, dengan proporsi kelas yang dijaga sama (stratified). Model ini yang dipakai di halaman Prediksi.</p>
+    <p>Target latihan adalah <code>Sleep Disorder</code> dengan tiga kelas: <strong>None</strong>, <strong>Insomnia</strong>, dan <strong>Sleep Apnea</strong>. Model ini yang dipakai di halaman Prediksi.</p>
+
+    <!-- ======================================================== -->
+    <!-- 0. PEMBAGIAN DATA -->
+    <!-- ======================================================== -->
+    <h2>Pembagian Data (Train/Test Split)</h2>
+    <p>Setelah baris kembar persis dibuang, {{ total }} baris dibagi menjadi <strong>{{ meta.train_rows }} data latih</strong> ({{ "%.0f"|format(meta.train_rows * 100 / total) }}%) dan <strong>{{ meta.test_rows }} data uji</strong> ({{ "%.0f"|format(meta.test_rows * 100 / total) }}%). Pembagian bersifat <em>stratified</em> (proporsi tiap kelas dijaga) dan <em>berkelompok</em>: baris yang inputnya identik selalu berada di sisi yang sama, sehingga data uji tidak punya kembaran di data latih. Pembagian memakai <code>random_state = {{ sp.random_state }}</code> supaya hasilnya bisa diulang.</p>
+    <div class="table-wrapper"><table>
+        <thead>
+            <tr><th>Kelas</th><th>Total</th><th>Data latih</th><th>Data uji</th></tr>
+        </thead>
+        <tbody>
+            {% for c in ['None', 'Insomnia', 'Sleep Apnea'] %}
+            <tr>
+                <td>{{ c }}</td>
+                <td>{{ sp.train[c] + sp.test[c] }}</td>
+                <td>{{ sp.train[c] }}</td>
+                <td>{{ sp.test[c] }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="best-trial">
+                <td>Total</td>
+                <td>{{ total }}</td>
+                <td>{{ meta.train_rows }}</td>
+                <td>{{ meta.test_rows }}</td>
+            </tr>
+        </tbody>
+    </table></div>
+    <img class="model-chart small" src="/static/model/split_data.png" alt="Pembagian data latih dan uji per kelas">
+    <p class="muted-note">
+        Data uji tidak disentuh selama tuning parameter. Pemilihan parameter memakai validasi silang 5-fold <strong>hanya pada data latih</strong>, dan pengubahan skala serta pengkodean teks dipelajari dari data latih saja (di dalam pipeline), sehingga tidak ada informasi data uji yang bocor ke model. Hasil pembagian tersimpan di <code>data/split/train.csv</code> dan <code>data/split/test.csv</code>.
+    </p>
 
     <!-- ======================================================== -->
     <!-- 1. METRIK EVALUASI -->
@@ -29,28 +62,28 @@
 
     <div class="info-grid">
         <div class="info-box" style="border-top-color: var(--primary);">
-            <div class="metric-value" style="color: var(--primary);">{{ "%.1f"|format(tm.accuracy * 100) }}%</div>
-            <p class="metric-title">Akurasi (Data Uji)</p>
-            <small>{{ benar }} dari {{ meta.test_rows }} data uji ditebak dengan benar.</small>
-        </div>
-        <div class="info-box" style="border-top-color: #2f9e6b;">
-            <div class="metric-value" style="color: #2f9e6b;">{{ "%.2f"|format(tm.f1) }}</div>
-            <p class="metric-title">F1-macro (Data Uji)</p>
-            <small>Rata-rata F1 ketiga kelas dengan bobot sama.</small>
+            <div class="metric-value" style="color: var(--primary);">{{ "%.1f"|format(nc.accuracy_mean * 100) }}%</div>
+            <p class="metric-title">Akurasi Nested CV</p>
+            <small>Rata-rata dari {{ nc.n_runs }} ujian berkelompok dengan simpangan {{ "%.1f"|format(nc.accuracy_std * 100) }} poin. Ini estimasi utama kemampuan model pada data baru.</small>
         </div>
         <div class="info-box" style="border-top-color: #ea580c;">
-            <div class="metric-value" style="color: #ea580c;">{{ "%.2f"|format(meta.nested_cv.mean) }}</div>
+            <div class="metric-value" style="color: #ea580c;">{{ "%.2f"|format(nc.mean) }}</div>
             <p class="metric-title">F1-macro Nested CV</p>
-            <small>Rata-rata {{ "%.2f"|format(meta.nested_cv.mean) }} dengan simpangan {{ "%.2f"|format(meta.nested_cv.std) }} dari 15 percobaan validasi silang bersarang. Ini acuan utama karena data uji hanya {{ meta.test_rows }} baris.</small>
+            <small>Dari {{ nc.n_runs }} ujian yang sama, simpangan {{ "%.2f"|format(nc.std) }}. Kelas kecil dihitung dengan bobot sama.</small>
         </div>
-        <div class="info-box" style="border-top-color: var(--muted);">
-            <div class="metric-value" style="color: var(--muted);">{{ "%.1f"|format(bm.accuracy * 100) }}%</div>
-            <p class="metric-title">Akurasi Baseline</p>
-            <small>Pembanding sederhana yang selalu menebak kelas terbanyak (None). Model harus mengalahkan angka ini.</small>
+        <div class="info-box" style="border-top-color: #2f9e6b;">
+            <div class="metric-value" style="color: #2f9e6b;">{{ "%.1f"|format(tm.accuracy * 100) }}%</div>
+            <p class="metric-title">Akurasi (Data Uji)</p>
+            <small>{{ benar }} dari {{ meta.test_rows }} data uji ditebak benar pada satu kali pembagian. Angkanya mudah berubah karena datanya sedikit.</small>
+        </div>
+        <div class="info-box" style="border-top-color: #8b5cf6;">
+            <div class="metric-value" style="color: #8b5cf6;">{{ "%.2f"|format(tm.f1) }}</div>
+            <p class="metric-title">F1-macro (Data Uji)</p>
+            <small>Rata-rata F1 ketiga kelas pada data uji yang sama.</small>
         </div>
     </div>
 
-    <h3>Perbandingan Detail (Train vs Test vs Baseline)</h3>
+    <h3>Perbandingan Detail (Train vs Test)</h3>
     <div class="table-wrapper"><table>
         <thead>
             <tr><th>Dataset / Model</th><th>Akurasi</th><th>Precision (macro)</th><th>Recall (macro)</th><th>F1 (macro)</th></tr>
@@ -69,13 +102,6 @@
                 <td>{{ "%.4f"|format(tm.precision) }}</td>
                 <td>{{ "%.4f"|format(tm.recall) }}</td>
                 <td>{{ "%.4f"|format(tm.f1) }}</td>
-            </tr>
-            <tr>
-                <td>Baseline (DummyClassifier)</td>
-                <td>{{ "%.4f"|format(bm.accuracy) }}</td>
-                <td>{{ "%.4f"|format(bm.precision) }}</td>
-                <td>{{ "%.4f"|format(bm.recall) }}</td>
-                <td>{{ "%.4f"|format(bm.f1) }}</td>
             </tr>
         </tbody>
     </table></div>
@@ -99,10 +125,14 @@
     </table></div>
 
     <p class="muted-note">
-        * <strong>F1-macro Cross-Validation (5-Fold, saat tuning):</strong> {{ "%.4f"|format(meta.cv_f1) }}.
+        * <strong>F1-macro Cross-Validation (5-Fold berkelompok, saat tuning):</strong> {{ "%.4f"|format(meta.cv_f1) }}.
         Selisih akurasi training dan uji adalah {{ "%.1f"|format((trm.accuracy - tm.accuracy) * 100) }} poin persen.
-        Dengan data sekecil ini (hanya {{ total }} baris setelah duplikat dibuang), angka pada {{ meta.test_rows }} data uji mudah naik-turun, sehingga hasil nested CV lebih layak dijadikan patokan.
+        Dengan data sekecil ini ({{ total }} baris), angka pada {{ meta.test_rows }} data uji mudah naik-turun, sehingga hasil nested CV lebih layak dijadikan patokan.
     </p>
+
+    <h3>Kualitas Data dan Batas Akurasi</h3>
+    <p>Dari {{ total }} baris, <strong>{{ dq.rows_in_twin_groups }} baris</strong> memiliki input yang persis sama dengan baris lain, dan pada <strong>{{ dq.conflicting_groups }} kelompok</strong> di antaranya labelnya berbeda (orang dengan data identik tetapi diagnosis berbeda). Model apa pun tidak mungkin menjawab dua label untuk satu input, sehingga akurasi maksimum teoritis dataset ini hanya sekitar <strong>{{ "%.1f"|format(dq.ceiling_accuracy * 100) }}%</strong>, dan itu pun hanya bisa dicapai dengan menghafal seluruh data. Sebagai gambaran, akurasi nested CV model ini {{ "%.1f"|format(nc.accuracy_mean * 100) }}%, dibandingkan batas teoritis tersebut.</p>
+    <p class="muted-note">Untuk mencegah kebocoran, baris dengan input identik dikelompokkan sehingga tidak pernah terpisah antara data latih dan data uji (<code>StratifiedGroupKFold</code>). Fitur Occupation dan Quality of Sleep sengaja tidak dipakai: Occupation berkaitan dengan label hanya karena pola data sintetis (misalnya hampir semua perawat berlabel sleep apnea), bukan hubungan kesehatan yang sebenarnya.</p>
 
     <!-- ======================================================== -->
     <!-- 2. ALUR SISTEM -->
@@ -143,7 +173,9 @@
             <li><strong>Input &amp; Validasi:</strong> Pengguna mengisi form. Server memeriksa tipe dan batas nilai tiap kolom (Pydantic) sebelum data dipakai.</li>
             <li><strong>Otomatisasi Pipeline:</strong> Data masuk ke file model <code>.joblib</code> yang berisi pipeline utuh. Pengubahan skala dan pengkodean teks dilakukan otomatis di dalamnya, dengan aturan yang sama seperti saat pelatihan.</li>
             <li><strong>Prediksi:</strong> KNN tidak memiliki rumus. Ia membandingkan data pengguna dengan {{ meta.train_rows }} data latih dan mengambil {{ meta.best_params.n_neighbors }} yang paling dekat. Karena berbasis jarak, skala fitur harus seragam.</li>
-            <li><strong>Persentase keyakinan:</strong> Dihitung dari proporsi tetangga di tiap kelas.{% if meta.best_params.weights == 'uniform' %} Dengan {{ meta.best_params.n_neighbors }} tetangga yang berbobot sama, nilainya berkelipat 1/{{ meta.best_params.n_neighbors }}, misalnya 6 dari {{ meta.best_params.n_neighbors }} tetangga berarti sekitar {{ "%.1f"|format(600 / meta.best_params.n_neighbors) }}%.{% endif %}</li>
+            <li><strong>Persentase keyakinan:</strong> Dihitung dari proporsi suara tetangga di tiap kelas.
+                {% if meta.best_params.weights == 'uniform' %}Dengan {{ meta.best_params.n_neighbors }} tetangga yang berbobot sama, nilainya berkelipat 1/{{ meta.best_params.n_neighbors }}.
+                {% else %}Model memakai bobot jarak (<code>distance</code>): tetangga yang lebih dekat mendapat suara lebih besar, sehingga persentasenya tidak harus kelipatan 1/{{ meta.best_params.n_neighbors }}.{% endif %}</li>
             <li><strong>Penyimpanan:</strong> Hasil dikembalikan ke web dan disimpan ke PostgreSQL agar muncul di halaman <em>Riwayat</em>.</li>
         </ul>
     </div>
@@ -153,7 +185,7 @@
     <!-- ======================================================== -->
     <h2>1. Pie Chart (Distribusi Kelas)</h2>
     {% set n_none = meta.dataset.class_counts['None'] %}
-    <p>Proporsi tiap kelas pada {{ total }} data setelah duplikat dibuang. Kelas <strong>None</strong> berjumlah {{ n_none }} ({{ "%.1f"|format(n_none * 100 / total) }}%), sehingga dataset tidak seimbang. Itu sebabnya akurasi saja bisa menyesatkan dan F1-macro ikut dipakai.</p>
+    <p>Proporsi tiap kelas pada {{ total }} data. Kelas <strong>None</strong> berjumlah {{ n_none }} ({{ "%.1f"|format(n_none * 100 / total) }}%), sehingga dataset tidak seimbang. Itu sebabnya akurasi saja bisa menyesatkan dan F1-macro ikut dipakai.</p>
     <img class="model-chart small" src="/static/model/pie_kelas.png" alt="Pie chart distribusi kelas">
 
     <h2>2. Korelasi Antar Fitur (Heatmap)</h2>
@@ -167,13 +199,16 @@
     <h2>4. Line Plot (Pengaruh Nilai k)</h2>
     <p>F1-macro validasi silang untuk tiap jumlah tetangga (k). Garis putus-putus menandai k terpilih, yaitu <strong>{{ meta.best_params.n_neighbors }}</strong>. Jika k terlalu kecil, model terlalu peka pada data tunggal; jika terlalu besar, batas antarkelas jadi terlalu kasar.</p>
     <img class="model-chart" src="/static/model/k_vs_f1.png" alt="Line plot pengaruh k terhadap F1-macro">
+    <p class="muted-note">Pada {{ nc.n_runs }} ujian nested CV, k yang terpilih bervariasi:
+        {% for k, n in nc.k_counts.items() %}k = {{ k }} ({{ n }}x){% if not loop.last %}, {% endif %}{% endfor %}.
+        Jadi nilai k terbaik bergantung pada sampel data yang dipakai, dan perbedaannya antar k yang berdekatan kecil.</p>
 
     <h2>5. Boxplot (Durasi Tidur per Kelas)</h2>
     <p>Sebaran durasi tidur pada tiap kelas. Garis tengah kotak adalah median. Rata-rata durasi tidur: None {{ sa.means['None'] }} jam, Insomnia {{ sa.means['Insomnia'] }} jam, Sleep Apnea {{ sa.means['Sleep Apnea'] }} jam. Kotak yang tumpang tindih menandakan fitur ini saja belum cukup memisahkan kelas.</p>
     <img class="model-chart small" src="/static/model/boxplot_durasi.png" alt="Boxplot durasi tidur per kelas">
 
     <!-- ======================================================== -->
-    <!-- 4. ANALISIS SLEEP DURATION -->
+    <!-- 4. ANALISIS DURASI TIDUR -->
     <!-- ======================================================== -->
     <h2>Seberapa besar pengaruh durasi tidur?</h2>
     {% set d = sa.dengan %}
@@ -216,7 +251,7 @@
     <h2>5 percobaan parameter terbaik</h2>
     <p>
         Menampilkan 5 dari {{ meta.total_trials }} kombinasi GridSearchCV yang diuji.
-        Diurutkan berdasarkan F1-macro rata-rata 5-fold (semakin besar semakin baik).
+        Diurutkan berdasarkan F1-macro rata-rata 5-fold berkelompok (semakin besar semakin baik).
         <code>n_neighbors</code> adalah jumlah tetangga, <code>weights</code> menentukan apakah tetangga yang lebih dekat diberi bobot lebih,
         dan <code>metric</code> adalah jenis jarak.
     </p>

@@ -1,0 +1,107 @@
+Age,Sleep Duration,Physical Activity Level,Stress Level,Heart Rate,Daily Steps,Systolic,Diastolic,Gender,BMI Category,Sleep Disorder
+28,6.2,60,8,75,10000,125,80,Male,Normal,None
+28,5.9,30,8,85,3000,140,90,Male,Obese,Sleep Apnea
+28,5.9,30,8,85,3000,140,90,Male,Obese,Insomnia
+29,6.3,40,7,82,3500,140,90,Male,Obese,Insomnia
+29,7.8,75,6,70,8000,120,80,Male,Normal,None
+29,6.1,30,8,70,8000,120,80,Male,Normal,None
+29,6.0,30,8,70,8000,120,80,Male,Normal,None
+29,6.5,40,7,80,4000,132,87,Female,Normal,Sleep Apnea
+29,6.0,30,8,70,8000,120,80,Male,Normal,Sleep Apnea
+29,6.5,40,7,80,4000,132,87,Female,Normal,Insomnia
+30,7.7,75,6,70,8000,120,80,Male,Normal,None
+30,7.8,75,6,70,8000,120,80,Male,Normal,None
+30,7.9,75,6,70,8000,120,80,Male,Normal,None
+30,6.4,35,7,78,4100,130,86,Female,Normal,Sleep Apnea
+30,6.4,35,7,78,4100,130,86,Female,Normal,Insomnia
+31,7.9,75,4,69,6800,117,76,Female,Normal,None
+31,6.1,30,8,72,5000,125,80,Male,Normal,None
+31,7.7,75,6,70,8000,120,80,Male,Normal,None
+31,7.6,75,6,70,8000,120,80,Male,Normal,None
+31,7.8,75,6,70,8000,120,80,Male,Normal,None
+31,7.7,75,6,70,8000,120,80,Male,Normal,Sleep Apnea
+32,7.5,45,3,70,8000,120,80,Male,Normal,None
+32,6.0,30,8,72,5000,125,80,Male,Normal,None
+32,7.6,75,6,70,8000,120,80,Male,Normal,None
+32,7.7,75,6,70,8000,120,80,Male,Normal,None
+32,6.2,30,8,72,5000,125,80,Male,Normal,None
+32,7.2,50,6,68,7000,118,76,Male,Normal,None
+33,6.0,30,8,72,5000,125,80,Male,Normal,Insomnia
+33,6.2,50,6,76,5500,128,85,Female,Overweight,None
+33,6.1,30,8,72,5000,125,80,Male,Normal,None
+33,6.0,30,8,72,5000,125,80,Male,Normal,None
+34,5.8,32,8,81,5200,131,86,Female,Overweight,Sleep Apnea
+35,7.2,60,4,68,7000,115,75,Female,Normal,None
+35,7.2,60,4,65,5000,125,80,Male,Normal,None
+35,7.3,60,4,65,5000,125,80,Male,Normal,None
+36,7.2,60,4,68,7000,115,75,Female,Normal,Insomnia
+36,7.2,60,4,68,7000,115,75,Female,Normal,None
+36,7.2,60,4,68,7000,115,75,Female,Normal,None
+36,7.2,60,4,68,7000,115,75,Female,Normal,Sleep Apnea
+37,6.1,42,6,77,4200,126,83,Female,Overweight,None
+37,7.8,70,4,68,7000,120,80,Male,Normal,None
+37,7.2,60,4,68,7000,115,75,Female,Normal,None
+37,7.5,60,4,70,8000,120,80,Female,Normal,None
+38,7.3,60,5,68,8000,130,85,Male,Normal,None
+38,7.1,60,4,68,7000,115,75,Female,Normal,None
+38,7.4,60,5,84,3300,135,88,Female,Obese,Sleep Apnea
+39,7.2,60,5,68,8000,130,85,Male,Normal,Insomnia
+39,6.5,40,7,80,4000,132,87,Male,Overweight,Insomnia
+39,6.9,50,6,75,5500,128,85,Female,Normal,None
+39,8.0,80,3,67,7500,115,78,Female,Normal,None
+39,7.2,60,5,68,8000,130,85,Male,Normal,None
+40,7.2,55,6,73,7300,119,77,Female,Normal,None
+40,7.9,90,5,68,8000,130,85,Male,Normal,None
+41,7.6,90,5,70,8000,130,85,Male,Normal,Insomnia
+41,7.3,70,6,72,6200,121,79,Male,Normal,None
+41,7.7,90,5,70,8000,130,85,Male,Normal,None
+41,7.6,90,5,70,8000,130,85,Male,Normal,None
+42,6.5,45,7,72,6000,130,85,Male,Overweight,Insomnia
+42,6.8,45,7,78,5000,130,85,Female,Overweight,Sleep Apnea
+43,6.3,45,7,72,6000,130,85,Male,Overweight,Insomnia
+43,6.5,45,7,72,6000,130,85,Male,Overweight,Insomnia
+43,7.8,90,5,70,8000,130,85,Male,Normal,Insomnia
+43,6.9,47,7,69,6800,117,76,Male,Normal,None
+43,7.6,75,4,68,6800,122,80,Male,Overweight,None
+43,7.8,90,5,70,8000,130,85,Male,Normal,None
+43,7.8,90,5,70,8000,130,85,Male,Normal,Sleep Apnea
+43,6.5,45,7,72,6000,130,85,Male,Overweight,Sleep Apnea
+44,6.6,45,4,65,6000,135,90,Female,Overweight,Insomnia
+44,6.4,45,7,72,6000,130,85,Male,Overweight,Insomnia
+44,6.5,45,4,65,6000,135,90,Female,Overweight,Insomnia
+44,6.4,45,7,72,6000,130,85,Male,Overweight,None
+44,6.5,45,7,72,6000,130,85,Male,Overweight,None
+45,6.8,30,6,65,6000,135,90,Female,Overweight,Insomnia
+45,6.5,45,4,65,6000,135,90,Female,Overweight,Insomnia
+45,6.6,45,4,65,6000,135,90,Female,Overweight,Insomnia
+45,6.6,45,4,65,6000,135,90,Female,Overweight,None
+45,6.9,55,5,75,5500,125,82,Female,Overweight,None
+48,7.3,65,5,83,3500,142,92,Male,Obese,Insomnia
+48,5.9,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+49,6.2,90,8,75,10000,140,95,Female,Overweight,None
+49,6.0,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+49,6.1,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+49,6.2,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+49,8.1,85,3,86,3700,139,91,Male,Obese,Sleep Apnea
+50,8.3,30,3,65,5000,125,80,Female,Normal,None
+51,6.0,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+51,6.1,90,8,75,10000,140,95,Female,Overweight,Sleep Apnea
+52,6.5,45,7,72,6000,130,85,Female,Overweight,Insomnia
+52,6.6,45,7,72,6000,130,85,Female,Overweight,Insomnia
+52,8.4,30,3,65,5000,125,80,Female,Normal,None
+53,8.3,30,3,65,5000,125,80,Female,Normal,Insomnia
+53,8.5,30,3,65,5000,125,80,Female,Normal,None
+53,8.4,30,3,65,5000,125,80,Female,Normal,None
+53,8.3,30,3,65,5000,125,80,Female,Normal,None
+54,8.4,30,3,65,5000,125,80,Female,Normal,None
+54,8.5,30,3,65,5000,125,80,Female,Normal,None
+55,8.1,75,4,72,5000,140,95,Female,Overweight,Sleep Apnea
+56,8.2,90,3,65,10000,118,75,Female,Normal,None
+57,8.1,75,3,68,7000,140,95,Female,Overweight,None
+57,8.1,75,3,68,7000,140,95,Female,Overweight,Sleep Apnea
+58,8.0,75,3,68,7000,140,95,Female,Overweight,Sleep Apnea
+59,8.0,75,3,68,7000,140,95,Female,Overweight,None
+59,8.1,75,3,68,7000,140,95,Female,Overweight,None
+59,8.2,75,3,68,7000,140,95,Female,Overweight,Sleep Apnea
+59,8.0,75,3,68,7000,140,95,Female,Overweight,Sleep Apnea
+59,8.1,75,3,68,7000,140,95,Female,Overweight,Sleep Apnea
