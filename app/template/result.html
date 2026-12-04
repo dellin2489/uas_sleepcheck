@@ -8,8 +8,7 @@
 
     <div class="card">
 
-        <h1>Hasil Prediksi</h1>
-
+        <h1>Hasil Prediksi Kualitas Tidur</h1>
 
         {% if error %}
 
@@ -17,70 +16,111 @@
                 <p>{{ error }}</p>
             </div>
 
-        {% else %}
+            <div class="result-actions">
+                <a href="/history" class="btn">
+                    Kembali ke Riwayat
+                </a>
+            </div>
 
-            <h2>Data Input</h2>
+        {% elif item %}
+
+            <p class="hint">
+                Berikut hasil klasifikasi berdasarkan data tidur
+                yang dikumpulkan selama 7 hari.
+            </p>
+
+            <h2>Informasi Periode</h2>
 
             <div class="result-data">
 
                 <p>
-                    <strong>Nama</strong>
-                    : {{ item.nama }}
+                    <strong>Periode Mulai</strong>
+                    :
+                    {{ item.start_date.strftime('%d %B %Y') if item.start_date else '-' }}
                 </p>
 
                 <p>
-                    <strong>Age</strong>
-                    : {{ item.age }}
+                    <strong>Periode Selesai</strong>
+                    :
+                    {{ item.end_date.strftime('%d %B %Y') if item.end_date else '-' }}
                 </p>
 
                 <p>
-                    <strong>Gender</strong>
-                    : {{ item.gender }}
-                </p>
-
-                <p>
-                    <strong>BMI Category</strong>
-                    : {{ item.bmi_category }}
-                </p>
-
-                <p>
-                    <strong>Sleep Duration</strong>
-                    : {{ item.sleep_duration }} jam
-                </p>
-
-                <p>
-                    <strong>Physical Activity</strong>
-                    : {{ item.physical_activity }} menit/hari
-                </p>
-
-                <p>
-                    <strong>Stress Level</strong>
-                    : {{ item.stress_level }}
-                </p>
-
-                <p>
-                    <strong>Heart Rate</strong>
-                    : {{ item.heart_rate }} bpm
-                </p>
-
-                <p>
-                    <strong>Daily Steps</strong>
-                    : {{ item.daily_steps }}
-                </p>
-
-                <p>
-                    <strong>Systolic</strong>
-                    : {{ item.systolic }}
-                </p>
-
-                <p>
-                    <strong>Diastolic</strong>
-                    : {{ item.diastolic }}
+                    <strong>Tanggal Prediksi</strong>
+                    :
+                    {{ item.created_at.strftime('%d %B %Y, %H:%M') if item.created_at else '-' }}
                 </p>
 
             </div>
 
             <hr>
+
+            <!-- RATA-RATA DATA 7 HARI -->
+
+            <h2>Rata-rata Data Selama 7 Hari</h2>
+
+            {% if averages %}
+
+            <div class="result-data">
+
+                <p>
+                    <strong>Berat Badan</strong>
+                    : {{ averages.weight_kg }} kg
+                </p>
+
+                <p>
+                    <strong>BMI</strong>
+                    : {{ averages.bmi }}
+                </p>
+
+                <p>
+                    <strong>Kategori BMI</strong>
+                    : {{ averages.bmi_category }}
+                </p>
+
+                <p>
+                    <strong>Durasi Tidur</strong>
+                    : {{ averages.sleep_duration }} jam
+                </p>
+
+                <p>
+                    <strong>Aktivitas Fisik</strong>
+                    : {{ averages.physical_activity }} menit/hari
+                </p>
+
+                <p>
+                    <strong>Tingkat Stres</strong>
+                    : {{ averages.stress_level }} / 10
+                </p>
+
+                <p>
+                    <strong>Detak Jantung</strong>
+                    : {{ averages.heart_rate }} BPM
+                </p>
+
+                <p>
+                    <strong>Langkah Harian</strong>
+                    : {{ "{:,}".format(averages.daily_steps).replace(",", ".") }} langkah
+                </p>
+
+                <p>
+                    <strong>Tekanan Darah</strong>
+                    : {{ averages.systolic }}/{{ averages.diastolic }} mmHg
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <p class="hint">
+                Data rata-rata belum tersedia.
+            </p>
+
+            {% endif %}
+
+            <hr>
+
+            <!-- HASIL PREDIKSI KNN -->
 
             <h2>Hasil Prediksi KNN</h2>
 
@@ -92,19 +132,28 @@
 
             </div>
 
-
             {% if item.knn_proba %}
 
             <div class="probability">
 
-                <h3>Probabilitas</h3>
+                <h3>Probabilitas Klasifikasi</h3>
 
                 {% for label, probability in item.knn_proba.items() %}
 
-                <p>
-                    <strong>{{ label }}</strong>
-                    : {{ '%.2f'|format(probability * 100) }}%
-                </p>
+                <div class="probability-item">
+
+                    <p>
+                        <strong>{{ label }}</strong>
+                        : {{ '%.2f'|format(probability * 100) }}%
+                    </p>
+
+                    <progress
+                        class="probability-bar"
+                        value="{{ probability * 100 }}"
+                        max="100">
+                    </progress>
+
+                </div>
 
                 {% endfor %}
 
@@ -123,18 +172,12 @@
 
             <div class="result-actions">
 
-                <a
-                    href="/predict"
-                    class="btn"
-                >
-                    Kembali ke Prediksi
+                <a href="/predict/new-period" class="btn">
+                    Mulai Periode Baru
                 </a>
 
-                <a
-                    href="/history"
-                    class="btn"
-                >
-                    Riwayat
+                <a href="/history" class="btn">
+                    Riwayat Prediksi
                 </a>
 
             </div>
