@@ -19,17 +19,17 @@ Aplikasi web klasifikasi kualitas tidur menggunakan FastAPI, Machine Learning, d
    pip install -r requirements.txt
    ```
 
-3. **Konfigurasi Database (.env)**
+3. **Konfigurasi Database (.env & SQL)**
 
-   * Salin file `.env.example` menjadi `.env`:
+   - Salin file `.env.example` menjadi `.env`:
 
      ```bash
      copy .env.example .env
      ```
 
-   * Buka file `.env`, lalu isi `DB_PASSWORD` sesuai dengan password PostgreSQL di komputermu.
-
-   * Buat database baru bernama `sleepcheck` di pgAdmin / PostgreSQL lokalmu.
+   - Buka file `.env`, lalu isi `DB_PASSWORD` sesuai dengan password PostgreSQL di komputermu.
+   - Buat database baru bernama `sleepcheck` di pgAdmin / PostgreSQL lokalmu.
+   - **Import struktur database:** Buka **Query Tool** pada database `sleepcheck` di pgAdmin, lalu jalankan isi file `database.sql` (untuk tabel kosong) atau *restore* file `sleepcheck_backup.sql` (jika ingin langsung ada data contoh).
 
 4. **Jalankan Aplikasi**
 
