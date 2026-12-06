@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 from urllib.parse import quote_plus
 
@@ -19,6 +20,7 @@ TEMPLATE_DIR = BASE_DIR / "template"
 STATIC_DIR = BASE_DIR / "static"
 
 templates = Jinja2Templates(directory=str(TEMPLATE_DIR))
+templates.env.globals["v"] = int(time.time())
 
 
 # --- Memuat Kredensial Database dari File .env ---

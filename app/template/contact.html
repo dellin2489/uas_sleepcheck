@@ -3,25 +3,68 @@
 
 {% block content %}
 {% set team = [
-    {"nama": "Dellin Velencia", "nim": "32240060", "peran": "Fondasi dan Model (repo, database, integrasi model AI)"},
-    {"nama": "Eugin Fiones", "nim": "32240108", "peran": "Fitur Prediksi (Create)"},
-    {"nama": "Nama Anggota 3", "nim": "NIM 3", "peran": "Fitur Riwayat (Read dan Delete)"},
-    {"nama": "Nama Anggota 4", "nim": "NIM 4", "peran": "Halaman Informasi (Home, Contact Us, layout)"},
+    {"nama": "Dellin Velencia", "nim": "32240060", "inisial": "DV", "peran": "Fondasi & Model AI (Repositori, Database, Integrasi KNN)"},
+    {"nama": "Eugin Fiones", "nim": "32240108", "inisial": "EF", "peran": "Fitur Prediksi (Create & Validasi Input Harian)"},
+    {"nama": "Nama Anggota 3", "nim": "NIM 3", "inisial": "A3", "peran": "Fitur Riwayat (Read, Kalender Interaktif & Delete)"},
+    {"nama": "Christian Vitantiq", "nim": "32240062", "inisial": "CV", "peran": "Halaman Informasi (Home, Contact Us & Layout)"},
 ] %}
+
+<style>
+.team-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.team-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-primary) 100%);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.team-info h3 {
+    margin-bottom: 4px;
+}
+
+.nim-badge {
+    display: inline-block;
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+</style>
 
 <section>
     <h1>Contact Us</h1>
-    <p>SleepCheck dibuat oleh kelompok kami sebagai tugas UAS Pemrograman Web Framework Python. Model AI (KNN) dikerjakan bersama oleh seluruh anggota.</p>
+    <p class="history-sub">
+        SleepCheck dikembangkan oleh kelompok kami sebagai proyek UAS Pemrograman Web Framework Python.
+        Seluruh anggota berkolaborasi dalam pengembangan sistem web dan pelatihan model AI (KNN).
+    </p>
 </section>
 
 <section>
     <h2>Anggota Kelompok</h2>
     <div class="grid grid-2">
         {% for m in team %}
-        <div class="card">
-            <h3>{{ m.nama }}</h3>
-            <p class="muted">{{ m.nim }}</p>
-            <p>{{ m.peran }}</p>
+        <div class="card team-card">
+            <div class="team-avatar">{{ m.inisial }}</div>
+            <div class="team-info">
+                <h3>{{ m.nama }}</h3>
+                <span class="nim-badge">{{ m.nim }}</span>
+                <p>{{ m.peran }}</p>
+            </div>
         </div>
         {% endfor %}
     </div>
@@ -29,6 +72,16 @@
 
 <section>
     <h2>Teknologi yang Digunakan</h2>
-    <p>FastAPI, Jinja2, HTML, CSS, JavaScript, PostgreSQL, SQLAlchemy, dan scikit-learn.</p>
+    <div class="card">
+        <div class="chips">
+            <span class="chip">FastAPI</span>
+            <span class="chip">Jinja2</span>
+            <span class="chip">HTML5 &amp; CSS3</span>
+            <span class="chip">JavaScript</span>
+            <span class="chip">PostgreSQL</span>
+            <span class="chip">SQLModel / SQLAlchemy</span>
+            <span class="chip">scikit-learn (KNN)</span>
+        </div>
+    </div>
 </section>
 {% endblock %}

@@ -9,9 +9,15 @@ router = APIRouter()
 META_PATH = BASE_DIR / "model_ai" / "model_meta.json"
 
 
+def load_meta():
+    if META_PATH.exists():
+        return json.loads(META_PATH.read_text(encoding="utf-8"))
+    return None
+
+
 @router.get("/")
 def home(request: Request):
-    return templates.TemplateResponse(request, "home.html")
+    return templates.TemplateResponse(request, "home.html", {"meta": load_meta()})
 
 
 @router.get("/contact")
@@ -26,7 +32,4 @@ def panduan(request: Request):
 
 @router.get("/model")
 def model_ai(request: Request):
-    meta = None
-    if META_PATH.exists():
-        meta = json.loads(META_PATH.read_text(encoding="utf-8"))
-    return templates.TemplateResponse(request, "model.html", {"meta": meta})
+    return templates.TemplateResponse(request, "model.html", {"meta": load_meta()})

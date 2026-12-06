@@ -264,7 +264,7 @@
 
                     <td class="kolom-aksi">
 
-                        <a href="/history/{{ item.id }}" class="btn">
+                        <a href="/history/{{ item.id }}" class="btn btn-small">
                             Detail
                         </a>
 
@@ -277,7 +277,7 @@
 
                             <button
                                 type="submit"
-                                class="btn btn-danger"
+                                class="btn btn-danger btn-small"
                             >
                                 Hapus
                             </button>
@@ -327,6 +327,6 @@
 <script id="calendar-data" type="application/json">
     {{ calendar_data | tojson }}
 </script>
-<script src="/static/history.js"></script>
+<script src="/static/history.js?v={{ v }}"></script>
 
 {% endblock %}
