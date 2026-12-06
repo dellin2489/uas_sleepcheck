@@ -1,109 +1,130 @@
 # Proyek UAS - Sleep Check App
 
-Aplikasi web klasifikasi kualitas tidur menggunakan FastAPI, Machine Learning, dan PostgreSQL.
+Aplikasi web klasifikasi kualitas tidur menggunakan **FastAPI**, **Machine Learning**, dan **PostgreSQL**.
 
-## Cara Menjalankan Proyek (Setup Awal)
+## Prasyarat
 
-1. **Clone Repository**
+- Python 3.13 (atau versi yang kompatibel dengan `requirements.txt`)
+- PostgreSQL + pgAdmin 4
+- Git
 
-   ```bash
-   git clone https://github.com/dellin2489/uas_sleepcheck.git
-   cd uas_sleepcheck
-   ```
+## Cara Menjalankan Proyek
 
-2. **Buat Virtual Environment & Install Dependency**
+### 1. Clone Repository
 
-   ```bash
-   py -3.13 -m venv venv (Jika di laptop ada 2 atau lebih versi python)
-   venv\Scripts\activate
-   python -m pip install -r requirements.txt
-   ```
+```bash
+git clone https://github.com/dellin2489/uas_sleepcheck.git
+cd uas_sleepcheck
+```
 
-3. **Konfigurasi Database (.env & SQL)**
+### 2. Buat Virtual Environment & Install Dependency
 
-   - Salin file `.env.example` menjadi `.env`:
+```bash
+py -3.13 -m venv venv
+venv\Scripts\activate
+python -m pip install -r requirements.txt
+```
 
-     ```bash
-     copy .env.example .env
-     ```
+> **Catatan:** Gunakan `py -3.13` jika di laptop terpasang 2 atau lebih versi Python. Jika hanya ada satu versi, cukup `python -m venv venv`.
 
-   - Buka file `.env`, lalu isi `DB_PASSWORD` sesuai dengan password PostgreSQL di komputermu.
-   - Buat database baru bernama `sleepcheck` di pgAdmin / PostgreSQL lokalmu.
+### 3. Konfigurasi Environment (`.env`)
 
-4. **Setup Database & Data Dummy (Opsional)**
+Salin `.env.example` menjadi `.env`:
 
-   - Buat database baru di PostgreSQL (misalnya `sleepcheck`).
-   - Jalankan seluruh skrip yang ada pada file `database.sql` melalui pgAdmin 4 untuk membuat struktur tabel.
-   - Jalankan server FastAPI (`uvicorn app.main:app --reload`), lalu buka web di browser.
-   - Masuk ke halaman **Prediksi** dan isi data profil awal (Nama, Usia, Gender, Tinggi Badan) minimal satu kali agar sesi browser (`user_id = 1`) terbentuk di database.
-   - *(Opsional)* Jika ingin langsung melihat contoh riwayat data tidur yang sudah terisi penuh (1–7 November 2026), jalankan query berikut di **Query Tool pgAdmin 4**:
+```bash
+copy .env.example .env
+```
 
-   ```sql
-   -- 1. Pastikan periode dan catatan harian masuk ke user_id = 1
-   INSERT INTO sleep_periods (id, user_id, start_date, end_date, status)
-   VALUES (1, 1, '2026-11-01', '2026-11-07', 'completed')
-   ON CONFLICT (id) DO NOTHING;
+Buka `.env`, lalu isi `DB_PASSWORD` sesuai password PostgreSQL di komputermu.
 
-   INSERT INTO daily_sleep_records (
-      user_id, period_id, record_date, weight_kg, bmi, bmi_category,
-      sleep_duration, physical_activity, stress_level, heart_rate,
-      daily_steps, systolic, diastolic
-   ) VALUES
-   (1, 1, '2026-11-01', 65.0, 22.49, 'Normal', 7.5, 45, 4, 72, 7500, 118, 78),
-   (1, 1, '2026-11-02', 65.2, 22.56, 'Normal', 7.0, 40, 5, 74, 6800, 120, 80),
-   (1, 1, '2026-11-03', 65.0, 22.49, 'Normal', 8.0, 60, 3, 70, 8500, 116, 76),
-   (1, 1, '2026-11-04', 64.8, 22.42, 'Normal', 7.2, 50, 4, 72, 7200, 118, 78),
-   (1, 1, '2026-11-05', 65.0, 22.49, 'Normal', 6.8, 35, 6, 76, 6200, 122, 82),
-   (1, 1, '2026-11-06', 65.1, 22.53, 'Normal', 7.5, 55, 4, 71, 8000, 118, 78),
-   (1, 1, '2026-11-07', 65.0, 22.49, 'Normal', 8.2, 60, 3, 69, 9000, 115, 75);
+### 4. Setup Database
 
-   INSERT INTO predictions (
-      user_id, period_id, start_date, end_date, knn_label, knn_proba
-   ) VALUES (
-      1, 1, '2026-11-01', '2026-11-07', 'None',
-      '{"None": 0.87, "Insomnia": 0.08, "Sleep Apnea": 0.05}'::jsonb
-   );
+1. Buat database baru bernama `sleepcheck` di pgAdmin / PostgreSQL lokalmu.
+2. Jalankan seluruh skrip di file `database.sql` melalui **Query Tool pgAdmin 4** untuk membuat struktur tabel.
 
-   -- 2. Sinkronisasi Sequence ID
-   SELECT setval(pg_get_serial_sequence('sleep_periods', 'id'), COALESCE((SELECT MAX(id) FROM sleep_periods), 1));
-   SELECT setval(pg_get_serial_sequence('daily_sleep_records', 'id'), COALESCE((SELECT MAX(id) FROM daily_sleep_records), 1));
-   SELECT setval(pg_get_serial_sequence('predictions', 'id'), COALESCE((SELECT MAX(id) FROM predictions), 1));
-   ```
+### 5. Jalankan Aplikasi
 
-5. **Jalankan Aplikasi**
+```bash
+uvicorn app.main:app --reload
+```
 
-   ```bash
-   uvicorn app.main:app --reload
-   ```
+Buka browser di <http://127.0.0.1:8000>.
 
-   Buka browser di `http://127.0.0.1:8000`.
+### 6. Buat Profil Awal
+
+Masuk ke halaman **Prediksi**, lalu isi data profil (Nama, Usia, Gender, Tinggi Badan) minimal satu kali agar sesi browser (`user_id = 1`) terbentuk di database.
+
+### 7. Data Dummy (Opsional)
+
+Jika ingin langsung melihat contoh riwayat tidur yang sudah terisi penuh (1–7 November 2026), jalankan query berikut di **Query Tool pgAdmin 4**:
+
+> **Penting:** Lakukan langkah 6 terlebih dahulu, karena query ini memakai `user_id = 1`.
+
+```sql
+WITH new_period AS (
+    INSERT INTO sleep_periods (user_id, start_date, end_date, status)
+    VALUES (1, '2026-11-01', '2026-11-07', 'completed')
+    RETURNING id
+),
+insert_daily AS (
+    INSERT INTO daily_sleep_records (
+        user_id, period_id, record_date, weight_kg, bmi, bmi_category,
+        sleep_duration, physical_activity, stress_level, heart_rate,
+        daily_steps, systolic, diastolic
+    )
+    SELECT 1, id, d.record_date, d.weight_kg, d.bmi, d.bmi_category,
+           d.sleep_duration, d.physical_activity, d.stress_level, d.heart_rate,
+           d.daily_steps, d.systolic, d.diastolic
+    FROM new_period,
+    (VALUES
+        ('2026-11-01'::date, 65.0, 22.49, 'Normal', 7.5, 45, 4, 72, 7500, 118, 78),
+        ('2026-11-02'::date, 65.2, 22.56, 'Normal', 7.0, 40, 5, 74, 6800, 120, 80),
+        ('2026-11-03'::date, 65.0, 22.49, 'Normal', 8.0, 60, 3, 70, 8500, 116, 76),
+        ('2026-11-04'::date, 64.8, 22.42, 'Normal', 7.2, 50, 4, 72, 7200, 118, 78),
+        ('2026-11-05'::date, 65.0, 22.49, 'Normal', 6.8, 35, 6, 76, 6200, 122, 82),
+        ('2026-11-06'::date, 65.1, 22.53, 'Normal', 7.5, 55, 4, 71, 8000, 118, 78),
+        ('2026-11-07'::date, 65.0, 22.49, 'Normal', 8.2, 60, 3, 69, 9000, 115, 75)
+    ) AS d(
+        record_date, weight_kg, bmi, bmi_category, sleep_duration,
+        physical_activity, stress_level, heart_rate, daily_steps,
+        systolic, diastolic
+    )
+)
+INSERT INTO predictions (
+    user_id, period_id, start_date, end_date, knn_label, knn_proba
+)
+SELECT
+    1, id, '2026-11-01', '2026-11-07', 'None',
+    '{"None": 0.87, "Insomnia": 0.08, "Sleep Apnea": 0.05}'::jsonb
+FROM new_period;
+```
 
 ## Alur Kerja Git (Aturan Anggota Kelompok)
 
-1. **Ambil update terbaru dari branch `main`:**
+### 1. Ambil update terbaru dari `main`
 
-   ```bash
-   git pull origin main
-   ```
+```bash
+git pull origin main
+```
 
-2. **Buat branch baru untuk pengerjaan fiturmu:**
+### 2. Buat branch baru untuk fiturmu
 
-   ```bash
-   git checkout -b nama-branch-kamu
-   ```
+```bash
+git checkout -b nama-branch-kamu
+```
 
-   *(Contoh usulan nama branch: `anggota1-ai`, `anggota2-backend`, `anggota3-frontend`, `anggota4-fitur`)*
+Contoh nama branch: `anggota1-ai`, `anggota2-backend`, `anggota3-frontend`, `anggota4-fitur`.
 
-3. **Simpan dan unggah perubahan:**
+### 3. Simpan dan unggah perubahan
 
-   ```bash
-   git add .
-   git commit -m "Deskripsi pekerjaan"
-   git push -u origin nama-branch-kamu
-   ```
+```bash
+git add .
+git commit -m "Deskripsi pekerjaan"
+git push -u origin nama-branch-kamu
+```
 
-4. **Buat Pull Request (PR) di GitHub:**
+### 4. Buat Pull Request (PR)
 
-   * Buka repositori di GitHub (`https://github.com/dellin2489/uas_sleepcheck`), klik tombol **Compare & pull request**.
-
-   * Minta ketua/anggota lain untuk review dan merge ke `main`.
+1. Buka repositori: <https://github.com/dellin2489/uas_sleepcheck>
+2. Klik tombol **Compare & pull request**.
+3. Minta ketua/anggota lain untuk me-review dan merge ke `main`.
