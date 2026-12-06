@@ -32,43 +32,43 @@ Aplikasi web klasifikasi kualitas tidur menggunakan FastAPI, Machine Learning, d
 
 4. **Setup Database & Data Dummy (Opsional)**
 
-1. Buat database baru di PostgreSQL (misalnya `sleepcheck`).
-2. Jalankan seluruh skrip yang ada pada file `database.sql` melalui pgAdmin 4 untuk membuat struktur tabel.
-3. Jalankan server FastAPI (`uvicorn app.main:app --reload`), lalu buka web di browser.
-4. Masuk ke halaman **Prediksi** dan isi data profil awal (Nama, Usia, Gender, Tinggi Badan) minimal satu kali agar sesi browser (`user_id = 1`) terbentuk di database.
-5. *(Opsional)* Jika ingin langsung melihat contoh riwayat data tidur yang sudah terisi penuh (1–7 November 2026), jalankan query berikut di **Query Tool pgAdmin 4**:
+   - Buat database baru di PostgreSQL (misalnya `sleepcheck`).
+   - Jalankan seluruh skrip yang ada pada file `database.sql` melalui pgAdmin 4 untuk membuat struktur tabel.
+   - Jalankan server FastAPI (`uvicorn app.main:app --reload`), lalu buka web di browser.
+   - Masuk ke halaman **Prediksi** dan isi data profil awal (Nama, Usia, Gender, Tinggi Badan) minimal satu kali agar sesi browser (`user_id = 1`) terbentuk di database.
+   - *(Opsional)* Jika ingin langsung melihat contoh riwayat data tidur yang sudah terisi penuh (1–7 November 2026), jalankan query berikut di **Query Tool pgAdmin 4**:
 
-```sql
--- 1. Pastikan periode dan catatan harian masuk ke user_id = 1
-INSERT INTO sleep_periods (id, user_id, start_date, end_date, status)
-VALUES (1, 1, '2026-11-01', '2026-11-07', 'completed')
-ON CONFLICT (id) DO NOTHING;
+   ```sql
+   -- 1. Pastikan periode dan catatan harian masuk ke user_id = 1
+   INSERT INTO sleep_periods (id, user_id, start_date, end_date, status)
+   VALUES (1, 1, '2026-11-01', '2026-11-07', 'completed')
+   ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO daily_sleep_records (
-    user_id, period_id, record_date, weight_kg, bmi, bmi_category,
-    sleep_duration, physical_activity, stress_level, heart_rate,
-    daily_steps, systolic, diastolic
-) VALUES
-(1, 1, '2026-11-01', 65.0, 22.49, 'Normal', 7.5, 45, 4, 72, 7500, 118, 78),
-(1, 1, '2026-11-02', 65.2, 22.56, 'Normal', 7.0, 40, 5, 74, 6800, 120, 80),
-(1, 1, '2026-11-03', 65.0, 22.49, 'Normal', 8.0, 60, 3, 70, 8500, 116, 76),
-(1, 1, '2026-11-04', 64.8, 22.42, 'Normal', 7.2, 50, 4, 72, 7200, 118, 78),
-(1, 1, '2026-11-05', 65.0, 22.49, 'Normal', 6.8, 35, 6, 76, 6200, 122, 82),
-(1, 1, '2026-11-06', 65.1, 22.53, 'Normal', 7.5, 55, 4, 71, 8000, 118, 78),
-(1, 1, '2026-11-07', 65.0, 22.49, 'Normal', 8.2, 60, 3, 69, 9000, 115, 75);
+   INSERT INTO daily_sleep_records (
+      user_id, period_id, record_date, weight_kg, bmi, bmi_category,
+      sleep_duration, physical_activity, stress_level, heart_rate,
+      daily_steps, systolic, diastolic
+   ) VALUES
+   (1, 1, '2026-11-01', 65.0, 22.49, 'Normal', 7.5, 45, 4, 72, 7500, 118, 78),
+   (1, 1, '2026-11-02', 65.2, 22.56, 'Normal', 7.0, 40, 5, 74, 6800, 120, 80),
+   (1, 1, '2026-11-03', 65.0, 22.49, 'Normal', 8.0, 60, 3, 70, 8500, 116, 76),
+   (1, 1, '2026-11-04', 64.8, 22.42, 'Normal', 7.2, 50, 4, 72, 7200, 118, 78),
+   (1, 1, '2026-11-05', 65.0, 22.49, 'Normal', 6.8, 35, 6, 76, 6200, 122, 82),
+   (1, 1, '2026-11-06', 65.1, 22.53, 'Normal', 7.5, 55, 4, 71, 8000, 118, 78),
+   (1, 1, '2026-11-07', 65.0, 22.49, 'Normal', 8.2, 60, 3, 69, 9000, 115, 75);
 
-INSERT INTO predictions (
-    user_id, period_id, start_date, end_date, knn_label, knn_proba
-) VALUES (
-    1, 1, '2026-11-01', '2026-11-07', 'None',
-    '{"None": 0.87, "Insomnia": 0.08, "Sleep Apnea": 0.05}'::jsonb
-);
+   INSERT INTO predictions (
+      user_id, period_id, start_date, end_date, knn_label, knn_proba
+   ) VALUES (
+      1, 1, '2026-11-01', '2026-11-07', 'None',
+      '{"None": 0.87, "Insomnia": 0.08, "Sleep Apnea": 0.05}'::jsonb
+   );
 
--- 2. Sinkronisasi Sequence ID
-SELECT setval(pg_get_serial_sequence('sleep_periods', 'id'), COALESCE((SELECT MAX(id) FROM sleep_periods), 1));
-SELECT setval(pg_get_serial_sequence('daily_sleep_records', 'id'), COALESCE((SELECT MAX(id) FROM daily_sleep_records), 1));
-SELECT setval(pg_get_serial_sequence('predictions', 'id'), COALESCE((SELECT MAX(id) FROM predictions), 1));
-```
+   -- 2. Sinkronisasi Sequence ID
+   SELECT setval(pg_get_serial_sequence('sleep_periods', 'id'), COALESCE((SELECT MAX(id) FROM sleep_periods), 1));
+   SELECT setval(pg_get_serial_sequence('daily_sleep_records', 'id'), COALESCE((SELECT MAX(id) FROM daily_sleep_records), 1));
+   SELECT setval(pg_get_serial_sequence('predictions', 'id'), COALESCE((SELECT MAX(id) FROM predictions), 1));
+   ```
 
 5. **Jalankan Aplikasi**
 
