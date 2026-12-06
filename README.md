@@ -14,9 +14,9 @@ Aplikasi web klasifikasi kualitas tidur menggunakan FastAPI, Machine Learning, d
 2. **Buat Virtual Environment & Install Dependency**
 
    ```bash
-   python -m venv venv
+   py -3.13 -m venv venv (Jika di laptop ada 2 atau lebih versi python)
    venv\Scripts\activate
-   pip install -r requirements.txt
+   python -m pip install -r requirements.txt
    ```
 
 3. **Konfigurasi Database (.env & SQL)**

@@ -18,11 +18,63 @@
 {% set sp = meta.split %}
 {% set total = meta.dataset.rows_clean %}
 {% set benar = (tm.accuracy * meta.test_rows)|round|int %}
+{% set raw_rows = m.dataset.rows_raw if m else 374 %}
+{% set cc = m.dataset.class_counts if m else {'None': 73, 'Insomnia': 29, 'Sleep Apnea': 30} %}
+
 
 <section>
     <h1>Model K-Nearest Neighbors (KNN)</h1>
     <p>Target latihan adalah <code>Sleep Disorder</code> dengan tiga kelas: <strong>None</strong>, <strong>Insomnia</strong>, dan <strong>Sleep Apnea</strong>. Model ini yang dipakai di halaman Prediksi.</p>
 
+    <!-- DATASET -->
+<section class="home-section">
+    <h2>Tentang Dataset</h2>
+    <p class="home-lead">Model dilatih dari <strong>Sleep Health and Lifestyle Dataset</strong> (Kaggle). Dari {{ raw_rows }} baris asli, {{ raw_rows - total }} adalah duplikat persis, sehingga dipakai <strong>{{ total }} baris unik</strong> agar data uji tidak punya kembaran di data latih.</p>
+    <div class="two-col">
+        <div class="card">
+            <h3>Sebaran kelas (Sleep Disorder)</h3>
+            {% for label, color in [('None', '#2a7f8e'), ('Insomnia', '#e08a3c'), ('Sleep Apnea', '#8a5fbf')] %}
+{% set n = cc[label] %}
+{% set pct = '%.1f'|format(n * 100 / total) %}
+<div class="bar-row">
+    <div class="bar-label"><span>{{ label }}</span><span>{{ n }} ({{ '%.0f'|format(n * 100 / total) }}%)</span></div>
+    <svg class="bar-svg" width="100%" height="10" role="img" aria-label="{{ label }}: {{ pct }} persen">
+        <rect width="100%" height="10" rx="5" fill="#e5eaf0"></rect>
+        <rect width="{{ pct }}%" height="10" rx="5" fill="{{ color }}"></rect>
+    </svg>
+</div>
+{% endfor %}
+            <p style="margin-top: 8px;">Kelas tidak seimbang, jadi evaluasi memakai F1-macro dan bukan akurasi saja.</p>
+        </div>
+        <div class="card">
+            <h3>Fitur yang dipakai</h3>
+            <div class="chips">
+                <span class="chip">Umur</span>
+                <span class="chip">Gender</span>
+                <span class="chip">BMI</span>
+                <span class="chip">Durasi tidur</span>
+                <span class="chip">Aktivitas fisik</span>
+                <span class="chip">Tingkat stres</span>
+                <span class="chip">Detak jantung</span>
+                <span class="chip">Langkah harian</span>
+                <span class="chip">Tekanan darah atas</span>
+                <span class="chip">Tekanan darah bawah</span>
+            </div>
+            <p style="margin-top: 12px;">Umur dihitung dari profil pengguna, dan BMI dihitung otomatis dari berat dan tinggi badan.</p>
+        </div>
+    </div>
+    <details class="more">
+        <summary>Lihat langkah preprocessing</summary>
+        <ul>
+            <li>Membuang baris duplikat persis.</li>
+            <li>Menyamakan kategori BMI (Normal Weight menjadi Normal).</li>
+            <li>Memecah tekanan darah (misalnya 126/83) menjadi sistolik dan diastolik.</li>
+            <li>StandardScaler untuk fitur angka dan OneHotEncoder untuk gender dan BMI, disimpan dalam satu pipeline bersama modelnya.</li>
+            <li>Baris dengan input identik dikelompokkan saat evaluasi, sehingga tidak pernah terpisah antara data latih dan data uji.</li>
+            <li>Fitur Occupation dan Quality of Sleep tidak dipakai karena berkaitan dengan label hanya akibat pola data sintetis.</li>
+        </ul>
+    </details>
+</section>
     <!-- ======================================================== -->
     <!-- 0. PEMBAGIAN DATA -->
     <!-- ======================================================== -->
